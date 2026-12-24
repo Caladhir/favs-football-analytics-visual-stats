@@ -28,3 +28,5 @@ dist-ssr
 .env.*
 
 !.env.example 
+Sport_FAVS_*.json
+favs-trial*.sql

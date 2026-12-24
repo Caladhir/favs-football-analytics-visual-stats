@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "history": "node scripts/history.mjs",
+    "test:history": "node --test scripts/history.test.mjs",
     "dev": "concurrently --names \"VITE,SCRAPER\" --prefix-colors \"blue,green\" \"vite\" \"python scraper/fetch_loop.py\"",
     "dev:simple": "concurrently \"vite\" \"python scraper/fetch_loop.py\"",
     "dev:single": "concurrently --names \"VITE,SCRAPER\" --prefix-colors \"blue,green\" \"vite\" \"python scraper/main.py\"",

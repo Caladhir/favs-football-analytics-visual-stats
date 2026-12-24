@@ -128,32 +128,6 @@ export default function useMatchesByDate(selectedDate, options = {}) {
 
         let matchesData = data || [];
 
-        // Frontend zombie cleanup
-        const now = new Date();
-        matchesData = matchesData.map((match) => {
-          const status = match.status?.toLowerCase();
-
-          // Provjeri je li zombie match
-          if ((status === "live" || status === "ht") && match.start_time) {
-            const startTime = new Date(match.start_time);
-            const hoursElapsed = (now - startTime) / (1000 * 60 * 60);
-
-            if (hoursElapsed > 2) {
-              console.warn(
-                `🧟 Frontend zombie detected: ${match.home_team} vs ${match.away_team}`
-              );
-              return {
-                ...match,
-                status: "finished",
-                status_type: "finished",
-                minute: null,
-              };
-            }
-          }
-
-          return match;
-        });
-
         // --- Score reconciliation (events vs stored scores) -----------------
         try {
           const ids = matchesData.map((m) => m.id);

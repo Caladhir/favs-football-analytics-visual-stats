@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 // Components
 import AppLayout from "./ui/AppLayout";
 import HomePage from "./pages/app_layout/HomePage";
+import ImportPage from "./pages/app_layout/Import";
 import Dashboard from "./pages/app_layout/Dashboard";
 import Matches from "./pages/app_layout/Matches";
 import Players from "./pages/app_layout/Players";
@@ -24,6 +25,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<AppLayout />}>
             <Route index element={<HomePage />} />
+            <Route path="import" element={<ImportPage />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="matches/*" element={<Matches />} />
             <Route path="match/:id" element={<MatchPage />} />
