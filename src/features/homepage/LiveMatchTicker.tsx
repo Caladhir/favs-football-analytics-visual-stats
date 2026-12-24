@@ -2,26 +2,7 @@ import type { SofaScoreId } from "../../types";
 function isProviderId(value: number): value is SofaScoreId {
   return Number.isSafeInteger(value) && value > 0;
 }
-function isRanking(
-  data: unknown,
-): data is {
-  rankings: { team?: { slug?: string; name?: string }; rowName?: string }[];
-} {
-  return (
-    typeof data === "object" &&
-    data !== null &&
-    "rankings" in data &&
-    Array.isArray(data.rankings) &&
-    data.rankings.every(
-      (r) =>
-        r &&
-        typeof r === "object" &&
-        [r.team?.slug, r.team?.name, r.rowName].every(
-          (v) => v == null || typeof v === "string",
-        ),
-    )
-  );
-}
+import { loadRanking, normalize } from "../../services/rankings";
 // src/features/homepage/LiveMatchTicker.tsx - ENHANCED WITH SMOOTH ANIMATIONS
 import React, { useState, useEffect, useRef } from "react";
 import supabase from "../../services/supabase";
@@ -39,18 +20,11 @@ export default function LiveMatchTicker() {
   const tickerRef = useRef<HTMLDivElement>(null);
   const [scrollX, setScrollX] = useState(0);
 
-  // Helper: normalize strings for comparison
-  const normalize = (s: string | null) =>
-    String(s || "")
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9 ]+/g, "")
-      .trim();
-
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
+    let active = true;
+    const ranking = loadRanking(import.meta.env.VITE_RANKINGS_URL);
     const fetchLiveMatches = async () => {
-      setLoading(true);
       try {
         // 1) Build a set of DB competition IDs that correspond to TOP25 SofaScore IDs
         const top25DbIds = new Set();
@@ -69,28 +43,12 @@ export default function LiveMatchTicker() {
           console.warn("Error loading competitions for TOP25 mapping:", e);
         }
 
-        // 2) Fetch SofaScore rankings and build top150 set
-        const top150Set = new Set();
-        try {
-          const r = await fetch(
-            "https://www.sofascore.com/api/v1/rankings/season/2026/type/9",
-          );
-          if (r.ok) {
-            const json: unknown = await r.json();
-            if (!isRanking(json)) throw Error("Invalid rankings");
-            const top150 = (json.rankings || []).slice(0, 150);
-            top150.forEach((entry) => {
-              const val =
-                entry.team?.slug || entry.team?.name || entry.rowName || "";
-              const n = normalize(val);
-              if (n) top150Set.add(n);
-            });
-          } else {
-            console.warn("Failed to fetch SofaScore rankings:", r.status);
-          }
-        } catch (cause) {
-          const err = cause instanceof Error ? cause : new Error(String(cause));
-          console.error("Error fetching SofaScore rankings:", err);
+        const top150Set = await ranking;
+        if (!active) return;
+        if (!top25DbIds.size && !top150Set?.size) {
+          setUnavailable(true);
+          setMatches([]);
+          return;
         }
 
         // 3) Fetch live/ht matches from Supabase and filter locally
@@ -103,7 +61,10 @@ export default function LiveMatchTicker() {
           .order("start_time", { ascending: false })
           .limit(200);
 
+        if (!active) return;
+        setUnavailable(Boolean(error) || !data);
         if (error) {
+          setMatches([]);
           console.error("Supabase error:", error);
         } else if (data) {
           // Keep matches that are in top25 competitions OR involve a top150 team
@@ -112,7 +73,7 @@ export default function LiveMatchTicker() {
               return true;
             const home = normalize(m.home_team);
             const away = normalize(m.away_team);
-            if (top150Set.has(home) || top150Set.has(away)) return true;
+            if (top150Set?.has(home) || top150Set?.has(away)) return true;
             return false;
           });
 
@@ -126,15 +87,21 @@ export default function LiveMatchTicker() {
         }
       } catch (cause) {
         const error = cause instanceof Error ? cause : new Error(String(cause));
+        if (!active) return;
+        setUnavailable(true);
+        setMatches([]);
         console.error("Error fetching matches:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchLiveMatches();
     const interval = setInterval(fetchLiveMatches, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, []);
 
   // Smooth continuous scroll animation
@@ -186,7 +153,9 @@ export default function LiveMatchTicker() {
         <div className="bg-gradient-to-r from-red-600/15 via-red-500/25 to-red-600/15 backdrop-blur-sm border-y border-red-500/20">
           <div className="h-12 flex items-center justify-center">
             <span className="text-sm text-gray-400">
-              No live matches in top leagues currently
+              {unavailable
+                ? "Live matches temporarily unavailable"
+                : "No live matches in top leagues currently"}
             </span>
           </div>
         </div>

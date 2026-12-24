@@ -84,3 +84,29 @@ test("surface API errors without exposing response bodies", async (t) => {
   );
   await assert.rejects(request("/prediction"), { message: "FAVS API 503" });
 });
+
+import { loadRanking } from "../src/services/rankings.ts";
+
+test("no ranking source needs no external request", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", () => { throw Error(); });
+  assert.equal(await loadRanking(), null);
+  assert.equal(request.mock.callCount(), 0);
+});
+
+test("ranking handles forbidden, malformed, empty and offline responses", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => new Response(null, {status:403}));
+  assert.equal(await loadRanking("/feed"), null);
+  request.mock.mockImplementation(async () => Response.json({rankings:[{rowName:1}]}));
+  assert.equal(await loadRanking("/feed"), null);
+  request.mock.mockImplementation(async () => Response.json({rankings:[]}));
+  assert.equal((await loadRanking("/feed")).size, 0);
+  request.mock.mockImplementation(async () => { throw Error("offline"); });
+  assert.equal(await loadRanking("/feed"), null);
+});
+
+test("ranking deduplicates aliases and limits coverage to first 150 rows", async (t) => {
+  const rankings = Array(150).fill({team:{name:"São Paulo",slug:"sao-paulo"}});
+  rankings.push({rowName:"Other"});
+  t.mock.method(globalThis, "fetch", async () => Response.json({rankings}));
+  assert.deepEqual(await loadRanking("/feed"), new Set(["sao paulo"]));
+});
