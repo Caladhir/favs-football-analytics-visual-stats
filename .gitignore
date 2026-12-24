@@ -1,5 +1,4 @@
-# Ignore documentation directory
-docs/
+
 # Logs
 logs
 *.log
@@ -8,6 +7,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+/.docs/
 
 node_modules
 dist
@@ -16,6 +16,7 @@ dist-ssr
 
 # Editor directories and files
 .vscode/*
+!.vscode/settings.json
 !.vscode/extensions.json
 .idea
 .DS_Store
@@ -27,6 +28,50 @@ dist-ssr
 .env
 .env.*
 
-!.env.example 
+!.env.example
 Sport_FAVS_*.json
 favs-trial*.sql
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.batch/
+*.batch.tmp
+exports/
+*.local.json
+
+# Local datasets and model artifacts
+/datasets/
+/exports/
+/backups/
+/artifacts/
+*.pkl
+*.joblib
+*.exe
+*.lnk
+*.db*
+*.sqlite*
+*.csv
+*.jsonl
+*.pem
+*.key
+*.pt
+*.onnx
+*.joblib
+*.pkl
+models/
+backups/
+checkpoints/
+coverage/
+*.tsbuildinfo
+
+*.bak
+*.dump
+*.sql.gz
+*.safetensors
+*.h5
+*.parquet
+*.json.tmp
+/docs/
+/supabase/
+/scraper/

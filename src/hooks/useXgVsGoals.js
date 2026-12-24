@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useXgVsGoals.js
 import { useState, useEffect, useCallback, useRef } from "react";
 import supabase from "../services/supabase";
@@ -30,7 +31,7 @@ export function useXgVsGoals(daysBack = 21, limit = 4) {
 
       // Calculate team stats
       const teamStats = new Map();
-      (data || []).forEach((match) => {
+      (data || []).filter(hasScore).forEach((match) => {
         const updateTeamStats = (team, goals) => {
           const current = teamStats.get(team) || { goals: 0, games: 0 };
           teamStats.set(team, {
@@ -39,8 +40,8 @@ export function useXgVsGoals(daysBack = 21, limit = 4) {
           });
         };
 
-        updateTeamStats(match.home_team, match.home_score || 0);
-        updateTeamStats(match.away_team, match.away_score || 0);
+        updateTeamStats(match.home_team, match.home_score);
+        updateTeamStats(match.away_team, match.away_score);
       });
 
       // Get top scoring teams and calculate xG proxy

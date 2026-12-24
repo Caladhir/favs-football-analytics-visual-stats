@@ -27,7 +27,6 @@ export default defineConfig({
           "react-vendor": ["react", "react-dom"],
           "router-vendor": ["react-router-dom"],
           "supabase-vendor": ["@supabase/supabase-js"],
-          utils: [/src\/utils/],
         },
       },
     },

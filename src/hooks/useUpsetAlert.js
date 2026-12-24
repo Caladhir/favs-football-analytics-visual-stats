@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useUpsetAlert.js
 import { useState, useEffect, useCallback, useRef } from "react";
 import supabase from "../services/supabase";
@@ -35,10 +36,10 @@ export function useUpsetAlert() {
       // New logic: find BIGGEST away win with goal difference > 3 (strict >3)
       // Priority: higher diff first, then most recent start_time.
       // Fallback: if none diff>3, show latest finished match (data[0]).
-      const matches = data || [];
+      const matches = (data || []).filter(hasScore);
       let candidate = null;
       for (const m of matches) {
-        const diff = (m.away_score || 0) - (m.home_score || 0);
+        const diff = (m.away_score) - (m.home_score);
         if (diff > 3) {
           if (!candidate) {
             candidate = { ...m, _diff: diff };
@@ -52,7 +53,7 @@ export function useUpsetAlert() {
         // There could be another match later with same diff; re-filter to choose latest among max diff
         const maxDiff = candidate._diff;
         const bestSame = matches
-          .filter((m) => (m.away_score || 0) - (m.home_score || 0) === maxDiff)
+          .filter((m) => (m.away_score) - (m.home_score) === maxDiff)
           .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))[0];
         candidate = { ...bestSame, _diff: maxDiff };
       }

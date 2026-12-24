@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useStatOfTheDay.js
 import { useState, useEffect, useCallback, useRef } from "react";
 import supabase from "../services/supabase";
@@ -31,8 +32,8 @@ export function useStatOfTheDay() {
       if (fetchError) throw fetchError;
 
       let bestMatch = null;
-      (data || []).forEach((match) => {
-        const totalGoals = (match.home_score || 0) + (match.away_score || 0);
+      (data || []).filter(hasScore).forEach((match) => {
+        const totalGoals = (match.home_score) + (match.away_score);
         if (!bestMatch || totalGoals > bestMatch.goals) {
           bestMatch = {
             teams: `${match.home_team} vs ${match.away_team}`,

@@ -3,6 +3,12 @@
 // Events are ONLY used as a fallback when provider scoreboard values are missing (null) AND we have parsed goal events.
 // We still compute an event aggregate for diagnostics & mismatch flags.
 
+export function hasScore(match) {
+  return [match.home_score, match.away_score].every(
+    (value) => Number.isInteger(value) && value >= 0
+  );
+}
+
 const GOAL_EVENTS = new Set(["goal", "penalty_goal", "own_goal"]);
 
 function aggregateFromEvents(rawEvents = []) {

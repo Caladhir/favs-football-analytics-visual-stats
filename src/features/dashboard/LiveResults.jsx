@@ -24,7 +24,7 @@ function MatchRow({ match }) {
           {match.status === "ht" ? "HT" : "LIVE"}
         </span>
         <span className="font-bold text-xl text-primary">
-          {match.home_score || 0} - {match.away_score || 0}
+          {match.home_score ?? "-"} - {match.away_score ?? "-"}
         </span>
       </div>
     </div>

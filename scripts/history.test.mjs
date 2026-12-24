@@ -14,3 +14,10 @@ test('regulation score required',()=>assert.equal(check({...ft,normal_score:null
 test('earliest forecast only',()=>assert.ok(Math.abs(check(ft,{...pre,read_at:'2023-02-01T00:00:00Z',sport:{w:[100,0,0]}},pre).brier-.24)<1e-8))
 test('bad packet',()=>assert.throws(()=>preview([{}])))
 test('team mismatch',()=>assert.equal(check(ft,{...pre,home_team:'C'}).evaluated,0))
+
+import { hasScore, reconcileSingle } from '../src/utils/reconcileScore.js'
+test('unknown scores cannot count as a draw', () => {
+  assert.equal(hasScore({home_score:null, away_score:null}), false)
+  assert.equal(hasScore({home_score:0, away_score:0}), true)
+  assert.equal(reconcileSingle({home_score:null, away_score:null}, []).display_home_score, null)
+})

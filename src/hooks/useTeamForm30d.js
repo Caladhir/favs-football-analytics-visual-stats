@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useTeamForm30d.js
 // Unified 30‑day team form stats used by Dashboard FormGuide and Teams bestForm.
 // Ranking order (Option 2 confirmed):
@@ -30,7 +31,7 @@ export function useTeamForm30d({ limit = 10 } = {}) {
         .gte("start_time", since)
         .eq("status", "finished");
       if (mErr) throw mErr;
-      let rows = matches || [];
+      let rows = (matches || []).filter(hasScore);
 
       // --- Extra defensive filtering on client (timezone / type inconsistencies) ---
       const sinceTs = Date.now() - THIRTY;
@@ -72,8 +73,8 @@ export function useTeamForm30d({ limit = 10 } = {}) {
       for (const m of rows) {
         const h = ensure(m.home_team_id, m.home_team);
         const a = ensure(m.away_team_id, m.away_team);
-        const hs = m.home_score ?? 0;
-        const as = m.away_score ?? 0;
+        const hs = m.home_score;
+        const as = m.away_score;
         h.played++;
         a.played++;
         h.goals_for += hs;

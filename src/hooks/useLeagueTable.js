@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useLeagueTable.js - ENHANCED VERSION
 import { useState, useEffect, useCallback, useRef } from "react";
 import supabase from "../services/supabase";
@@ -91,9 +92,9 @@ export function useLeagueTable(options = {}) {
       const teamStats = new Map();
       const matchesByTeam = new Map(); // For form calculation
 
-      (matchesData || []).forEach((match) => {
-        const homeScore = match.home_score || 0;
-        const awayScore = match.away_score || 0;
+      (matchesData || []).filter(hasScore).forEach((match) => {
+        const homeScore = match.home_score;
+        const awayScore = match.away_score;
 
         const updateTeamStats = (
           teamName,

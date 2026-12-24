@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useFinishedMatches.js - SPECIALIZED HOOK FOR FINISHED MATCHES
 import { useState, useEffect, useMemo } from "react";
 import useMatchesByDate from "./useMatchesByDate";
@@ -184,8 +185,9 @@ export function useFinishedMatches(selectedDate, options = {}) {
     }
 
     return priorityFilteredMatches.filter((match) => {
-      const homeScore = match.home_score ?? 0;
-      const awayScore = match.away_score ?? 0;
+      if (!hasScore(match)) return false;
+      const homeScore = match.home_score;
+      const awayScore = match.away_score;
       const totalGoals = homeScore + awayScore;
 
       switch (resultFilter) {
@@ -240,13 +242,13 @@ export function useFinishedMatches(selectedDate, options = {}) {
         (m) => getLeaguePriority(m.competition) >= 80
       ).length,
       withGoals: finishedMatches.filter(
-        (m) => (m.home_score ?? 0) + (m.away_score ?? 0) > 0
+        (m) => hasScore(m) && (m.home_score) + (m.away_score) > 0
       ).length,
       draws: finishedMatches.filter(
-        (m) => (m.home_score ?? 0) === (m.away_score ?? 0)
+        (m) => hasScore(m) && (m.home_score) === (m.away_score)
       ).length,
       highScoring: finishedMatches.filter(
-        (m) => (m.home_score ?? 0) + (m.away_score ?? 0) >= 3
+        (m) => hasScore(m) && (m.home_score) + (m.away_score) >= 3
       ).length,
     };
   }, [finishedMatches, selectedDate]);

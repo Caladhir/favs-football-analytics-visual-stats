@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { preview } from "../../sport/batch";
-import template from "../../sport/import.sql?raw";
-import audit from "../../../supabase/audit.sql?raw";
+import { request } from "../../services/api";
+
+async function template(name) {
+  return (await request("/templates/" + name)).text();
+}
 
 function save(file, content) {
   const a = document.createElement('a');
@@ -10,11 +13,12 @@ function save(file, content) {
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-function download(rows) {
+async function download(rows) {
+  const sql = await template("import");
   const bytes = new TextEncoder().encode(JSON.stringify(rows));
   let str = '';
   for(let i=0;i<bytes.length;i+=8192) str+=String.fromCharCode(...bytes.subarray(i,i+8192));
-  save('favs-trial.sql',template.replace('__DATA__',btoa(str)));
+  save('favs-trial.sql',sql.replace('__DATA__',btoa(str)));
 }
 export default function ImportPage() {
   const [data,setData] = useState(null);
@@ -32,12 +36,12 @@ export default function ImportPage() {
     <h1 className="text-3xl font-bold">Uvoz utakmica</h1>
     <p>Odaberi jedan ili više Sport_FAVS JSON paketa. Pregled se obrađuje lokalno. Za usporedbu zajedno otvori prognoze i rezultate.</p>
     <input aria-label="JSON paketi" disabled={busy} type="file" accept=".json" multiple onChange={load}/>
-    <button className="block underline" onClick={()=>save('audit.sql',audit)}>Preuzmi provjeru baze</button>
+    <button className="block underline" onClick={()=>template('audit').then(sql=>save('audit.sql',sql)).catch(()=>setError('FAVS API nije dostupan.'))}>Preuzmi provjeru baze</button>
     {error && <p role="alert" className="text-red-500">{error}</p>}
     {data && <>
       <p>Zapisi {data.rows.length} · Završene {data.finished} · Preskočeno {data.skipped}</p>
       <p>Prva dostupna Sport prognoza prije početka · 1X2 za 90 minuta · Uzorak {data.evaluated} · Brier {data.brier?.toFixed(4)??'—'}</p>
-      {!!data.rows.length && <button className="rounded-lg bg-emerald-700 text-white px-4 py-2" onClick={()=>download(data.rows)}>Preuzmi probni SQL</button>}
+      {!!data.rows.length && <button className="rounded-lg bg-emerald-700 text-white px-4 py-2" onClick={()=>download(data.rows).catch(()=>setError('FAVS API nije dostupan.'))}>Preuzmi probni SQL</button>}
       <p>SQL se pokreće u Supabase SQL Editoru. Završava s ROLLBACK i ne sprema izmjene.</p>
       <div className="overflow-auto"><table className="w-full text-left"><thead><tr><th>Utakmica</th><th>Faza</th><th>Rezultat</th><th>Sport 1 / X / 2 (%)</th></tr></thead>
       <tbody>{data.rows.map(r=><tr className="border-b" key={[r.match_id,r.phase,r.read_at].join('/')}>

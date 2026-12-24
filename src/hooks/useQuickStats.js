@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useQuickStats.js
 import { useState, useEffect, useCallback, useRef } from "react";
 import supabase from "../services/supabase";
@@ -150,9 +151,9 @@ export function useQuickStats() {
         }
       });
 
-      const finishedWeekMatches = finishedWeekMatchesResult.data || [];
+      const finishedWeekMatches = (finishedWeekMatchesResult.data || []).filter(hasScore);
       const totalGoals = finishedWeekMatches.reduce(
-        (sum, match) => sum + (match.home_score || 0) + (match.away_score || 0),
+        (sum, match) => sum + (match.home_score) + (match.away_score),
         0
       );
       const avgGoals = finishedWeekMatches.length

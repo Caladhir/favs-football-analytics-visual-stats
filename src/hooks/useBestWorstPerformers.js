@@ -1,3 +1,4 @@
+import { hasScore } from "../utils/reconcileScore";
 // src/hooks/useBestWorstPerformers.js
 import { useState, useEffect, useCallback, useRef } from "react";
 import supabase from "../services/supabase";
@@ -29,13 +30,13 @@ export function useBestWorstPerformers(daysBack = 7, limit = 3) {
       if (fetchError) throw fetchError;
 
       const teamGoals = new Map();
-      (data || []).forEach((match) => {
+      (data || []).filter(hasScore).forEach((match) => {
         const addGoals = (team, goals) => {
           teamGoals.set(team, (teamGoals.get(team) || 0) + goals);
         };
 
-        addGoals(match.home_team, match.home_score || 0);
-        addGoals(match.away_team, match.away_score || 0);
+        addGoals(match.home_team, match.home_score);
+        addGoals(match.away_team, match.away_score);
       });
 
       const sorted = [...teamGoals.entries()].sort((a, b) => b[1] - a[1]);

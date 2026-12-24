@@ -90,7 +90,7 @@ export default function LiveMatchTicker() {
           const formattedMatches = filtered.slice(0, 40).map((match) => ({
             home: match.home_team,
             away: match.away_team,
-            score: `${match.home_score ?? 0}-${match.away_score ?? 0}`,
+            score: `${match.home_score ?? "-"}-${match.away_score ?? "-"}`,
             status: match.status,
           }));
           setMatches(formattedMatches);

@@ -62,8 +62,8 @@ export default function MatchHeader({
         <div className="text-center">
           <div className="text-4xl font-bold md:text-5xl flex flex-col items-center">
             <span>
-              {displayHome} <span className="mx-2 text-zinc-600">–</span>{" "}
-              {displayAway}
+              {displayHome ?? "-"} <span className="mx-2 text-zinc-600">–</span>{" "}
+              {displayAway ?? "-"}
             </span>
             {mismatch && (
               <span

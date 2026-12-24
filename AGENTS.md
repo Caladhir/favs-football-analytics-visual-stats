@@ -1,0 +1,1 @@
+Komuniciraj na hrvatskom, kod na engleskom. Provjeri git status i upute u ../AGENTS.md. Bez tajni, osobnih izvoza, promjena produkcije ili pusha. Javni React klijent. Testiraj npm test i npm run build. Privatni kod pripada engineu.

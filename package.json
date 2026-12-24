@@ -1,24 +1,20 @@
 {
-  "name": "favs",
+  "name": "favs-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "history": "node scripts/history.mjs",
     "test:history": "node --test scripts/history.test.mjs",
-    "dev": "concurrently --names \"VITE,SCRAPER\" --prefix-colors \"blue,green\" \"vite\" \"python scraper/fetch_loop.py\"",
-    "dev:simple": "concurrently \"vite\" \"python scraper/fetch_loop.py\"",
-    "dev:single": "concurrently --names \"VITE,SCRAPER\" --prefix-colors \"blue,green\" \"vite\" \"python scraper/main.py\"",
-    "backend": "python scraper/fetch_loop.py",
-    "backend:single": "python scraper/main.py",
-    "backend:continuous": "python scraper/fetch_loop.py",
+    "dev": "vite",
+    "dev:simple": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "dev:frontend": "vite",
     "dev:no-backend": "vite --host",
     "inspect": "vite build --mode development && vite-plugin-inspect",
     "analyze": "npm run build && npx vite-bundle-analyzer dist",
-    "dev:profile": "vite --mode development --profile"
+    "dev:profile": "vite --mode development --profile",
+    "test": "npm run test:history"
   },
   "dependencies": {
     "@iconify-icon/react": "^3.0.0",

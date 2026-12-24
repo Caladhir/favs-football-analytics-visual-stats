@@ -270,7 +270,7 @@ export default function TeamDetailsModal({ team, isOpen, onClose }) {
                           </div>
                           <div className="text-right">
                             <div className="text-lg font-bold text-white">
-                              {match.home_score || 0} - {match.away_score || 0}
+                              {match.home_score ?? "-"} - {match.away_score ?? "-"}
                             </div>
                             <div
                               className={`text-xs px-2 py-1 rounded-full ${

@@ -510,8 +510,8 @@ const PlayerDetailModal = ({ player, onClose }) => {
                                 <div className="font-semibold text-white">
                                   {matchInfo
                                     ? `${matchInfo.home_team} ${
-                                        matchInfo.home_score || 0
-                                      } - ${matchInfo.away_score || 0} ${
+                                        matchInfo.home_score ?? "-"
+                                      } - ${matchInfo.away_score ?? "-"} ${
                                         matchInfo.away_team
                                       }`
                                     : "Match Details N/A"}
@@ -610,8 +610,8 @@ const PlayerDetailModal = ({ player, onClose }) => {
                             <div className="flex justify-between items-center">
                               <div>
                                 <div className="font-semibold text-white">
-                                  {match.home_team} {match.home_score || 0} -{" "}
-                                  {match.away_score || 0} {match.away_team}
+                                  {match.home_team} {match.home_score ?? "-"} -{" "}
+                                  {match.away_score ?? "-"} {match.away_team}
                                 </div>
                                 <div className="text-sm text-gray-400">
                                   {match.competition || "Competition N/A"} •{" "}

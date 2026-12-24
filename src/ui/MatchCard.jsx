@@ -245,9 +245,7 @@ export default function MatchCard({ match }) {
                 ? match.display_home_score
                 : match.home_score != null
                 ? match.home_score
-                : statusInfo.isUpcoming
-                ? "-"
-                : "0"}
+                : "-"}
             </div>
           </div>
 
@@ -266,9 +264,7 @@ export default function MatchCard({ match }) {
                 ? match.display_away_score
                 : match.away_score != null
                 ? match.away_score
-                : statusInfo.isUpcoming
-                ? "-"
-                : "0"}
+                : "-"}
             </div>
           </div>
         </div>
