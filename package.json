@@ -16,23 +16,14 @@
     "dev:no-backend": "vite --host",
     "inspect": "vite build --mode development && vite-plugin-inspect",
     "analyze": "npm run build && npx vite-bundle-analyzer dist",
-    "dev:profile": "vite --mode development --profile",
-    "perf:measure": "npm run build && npm run preview & sleep 3 && node scripts/measure-performance.js && pkill -f 'vite preview'",
-    "perf:dev": "node scripts/measure-performance.js",
-    "test:performance": "npm run build && npm run perf:measure"
+    "dev:profile": "vite --mode development --profile"
   },
   "dependencies": {
     "@iconify-icon/react": "^3.0.0",
-    "@iconify/react": "^6.0.0",
     "@supabase/supabase-js": "^2.53.0",
-    "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
-    "date-fns-tz": "^3.2.0",
-    "framer-motion": "^12.23.12",
     "lucide-react": "^0.535.0",
     "react": "^19.1.1",
-    "react-calendar": "^6.0.0",
-    "react-datepicker": "^8.4.0",
     "react-day-picker": "^9.8.1",
     "react-dom": "^19.1.1",
     "react-hot-toast": "^2.5.2",
@@ -40,7 +31,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
-    "@tanstack/react-query-devtools": "^5.84.2",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",
     "concurrently": "^9.2.0",
@@ -49,11 +39,9 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
     "postcss": "^8.4.38",
-    "puppeteer": "^23.11.1",
     "tailwindcss": "^3.4.1",
     "vite": "^7.0.6",
     "vite-bundle-analyzer": "^1.2.0",
-    "vite-plugin-eslint": "^1.8.1",
     "vite-plugin-inspect": "^11.3.2"
   }
 }
