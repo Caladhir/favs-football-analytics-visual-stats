@@ -18,6 +18,7 @@ export const navLinks = [
       { path: "/matches/finished", label: "Finished" },
     ],
   },
+  { path: "/import", label: "Import", icon: "mdi:database-import", description: "Sport JSON" },
   {
     path: "/teams",
     label: "Teams",

@@ -12,7 +12,7 @@ import {
 /**
  * Provjeri je li utakmica završena
  */
-function isMatchFinished(match, currentTime = new Date()) {
+function isMatchFinished(match) {
   const status = match.status?.toLowerCase()?.trim() || "";
 
   // Eksplicitno završeni statusi
@@ -29,34 +29,8 @@ function isMatchFinished(match, currentTime = new Date()) {
     "match_finished",
   ];
 
-  if (finishedStatuses.includes(status)) {
-    return true;
-  }
+  return finishedStatuses.includes(status);
 
-  // Zombie detection - live/ht utakmice koje traju predugo
-  const zombieStatuses = ["live", "ht", "inprogress", "halftime", "inplay"];
-  if (zombieStatuses.includes(status)) {
-    try {
-      const matchStart = new Date(match.start_time);
-      const hoursElapsed = (currentTime - matchStart) / (1000 * 60 * 60);
-
-      // Ako je prošlo više od 3 sata, tretiramo kao finished
-      if (hoursElapsed > 3) {
-        if (import.meta.env.DEV) {
-          console.warn(
-            `🧟 Zombie match detected: ${match.home_team} vs ${
-              match.away_team
-            } (${hoursElapsed.toFixed(1)}h ago)`
-          );
-        }
-        return true;
-      }
-    } catch (error) {
-      console.warn("Error calculating match duration:", error);
-    }
-  }
-
-  return false;
 }
 
 /**
@@ -136,11 +110,11 @@ export function useFinishedMatches(selectedDate, options = {}) {
   const finishedMatches = useMemo(() => {
     if (!matches || matches.length === 0) return [];
 
-    const currentTime = new Date();
+
 
     // Filtriraj finished matches
     const finished = matches.filter((match) =>
-      isMatchFinished(match, currentTime)
+      isMatchFinished(match)
     );
 
     // Ukloni duplikate

@@ -91,7 +91,7 @@ export function validateLiveStatus(match) {
   if (Number.isFinite(start)) {
     const mins = Math.floor((now - start) / 60000);
     if (mapped === "live" && mins >= 45 && mins <= 60) return "ht"; // halftime conversion
-    if ((now - start) / 36e5 > 3) return "finished"; // auto-finish safety >3h
+    if ((now - start) / 36e5 > 3) return "stale"; // Wait for a provider result
     if ((now - start) / 36e5 < -0.1) return "upcoming"; // >6min before kickoff still upcoming
   }
   return "live";
